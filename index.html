@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekly Room Budget Tracker - CS 69</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen p-4 md:p-8">
+  <div class="max-w-7xl mx-auto space-y-6">
+    
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-zinc-800 pb-4">
+      <div>
+        <h1 class="text-2xl font-bold text-emerald-400">💸 Weekly Room Budget Tracker</h1>
+        <p class="text-sm text-zinc-400">ระบบเช็กยอดเงินห้อง CS 69 (เทอม 2) และแจ้งโอนแบบ Real-time</p>
+      </div>
+      <div class="flex gap-2">
+        <button data-tab="dashboard" class="tab-btn px-4 py-2 rounded-lg bg-emerald-600 text-white font-medium text-sm">📊 ดูยอดเงินรวม</button>
+        <button data-tab="pay" class="tab-btn px-4 py-2 rounded-lg bg-zinc-800 text-zinc-300 hover:bg-zinc-700 font-medium text-sm">📲 แจ้งโอน / อัปสลิป</button>
+        <button data-tab="admin" class="tab-btn px-4 py-2 rounded-lg bg-zinc-800 text-zinc-300 hover:bg-zinc-700 font-medium text-sm">⚙️ เหรัญญิก</button>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl">
+        <p class="text-zinc-400 text-sm">ยอดเงินคงเหลือสุทธิ</p>
+        <h2 id="total-balance" class="text-3xl font-bold text-emerald-400 mt-1">฿0</h2>
+      </div>
+      <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl">
+        <p class="text-zinc-400 text-sm">รายรับทั้งหมด (เก็บได้แล้ว)</p>
+        <h2 id="total-income" class="text-2xl font-semibold text-blue-400 mt-1">฿0</h2>
+      </div>
+      <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl">
+        <p class="text-zinc-400 text-sm">ค่าใช้จ่ายห้องทั้งหมด</p>
+        <h2 id="total-expense" class="text-2xl font-semibold text-rose-400 mt-1">฿0</h2>
+      </div>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <div id="tab-dashboard" class="tab-content space-y-6">
+      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-4">
+          <h3 class="text-lg font-semibold">👥 ตารางเช็กยอดรายสัปดาห์ เทอม 2 (สัปดาห์ละ 20 บาท)</h3>
+          <div class="flex flex-wrap gap-3 text-xs text-zinc-400">
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> จ่ายแล้ว (เทอม 2)</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-600 inline-block"></span> ค้างจ่าย</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-zinc-800 border border-zinc-700 inline-block"></span> ยังไม่ถึงกำหนด</span>
+          </div>
+        </div>
+        
+        <div class="overflow-x-auto pb-2">
+          <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+            <thead>
+              <tr id="matrix-header" class="border-b border-zinc-800 text-zinc-400 bg-zinc-950/60">
+                <!-- สร้างหัวตาราง Week 1 - 18 อัตโนมัติ -->
+              </tr>
+            </thead>
+            <tbody id="member-status-list" class="divide-y divide-zinc-800/60"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
+        <h3 class="text-lg font-semibold mb-4">🕒 ประวัติรายการเข้า - ออกล่าสุด</h3>
+        <div id="transaction-list" class="space-y-3">
+          <p class="text-zinc-500 text-sm">กำลังโหลดข้อมูล...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: แจ้งโอนเงิน -->
+    <div id="tab-pay" class="tab-content hidden bg-zinc-900 border border-zinc-800 rounded-xl p-6 max-w-xl mx-auto">
+      <h3 class="text-lg font-semibold mb-4 text-center">📲 สแกน QR โอนเงินเข้าบัญชีห้อง</h3>
+      
+      <div class="bg-white p-4 rounded-xl w-64 mx-auto mb-6 text-center">
+        <img src="./qr.jpg" alt="PromptPay QR" class="w-full rounded-lg" />
+        <p class="text-zinc-900 font-semibold text-sm mt-2">พุฒิพงศ์ จนะศิลป์</p>
+        <p class="text-zinc-500 text-xs">ยอดแนะนำ: 20 บาท / สัปดาห์</p>
+      </div>
+
+      <form id="payment-form" class="space-y-4">
+        <div>
+          <label class="block text-sm text-zinc-400 mb-1">เลือกชื่อของคุณ *</label>
+          <select id="pay-member" required class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-white">
+            <option value="">-- เลือกรายชื่อ --</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm text-zinc-400 mb-1">วันที่โอน *</label>
+            <input type="date" id="pay-date" required class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-sm text-zinc-400 mb-1">จำนวนเงิน (บาท) *</label>
+            <input type="number" id="pay-amount" value="20" step="20" min="20" required class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm text-zinc-400 mb-1">หมายเหตุ (เช่น จ่ายทบ 3 สัปดาห์)</label>
+          <input type="text" id="pay-note" placeholder="ระบุหรือไม่ระบุก็ได้" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-white" />
+        </div>
+
+        <div>
+          <label class="block text-sm text-zinc-400 mb-1">อัปโหลดสลิปโอนเงิน *</label>
+          <input type="file" id="pay-slip" accept="image/*" required class="w-full text-sm text-zinc-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white hover:file:bg-emerald-500" />
+        </div>
+
+        <button type="submit" id="submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-3 rounded-lg transition">
+          ส่งข้อมูลแจ้งโอน
+        </button>
+      </form>
+    </div>
+
+    <!-- TAB 3: เหรัญญิก -->
+    <div id="tab-admin" class="tab-content hidden space-y-6 max-w-xl mx-auto">
+      <div class="bg-zinc-900 border border-amber-500/40 rounded-xl p-6">
+        <h3 class="text-lg font-semibold mb-2 text-amber-400">📥 นำเข้าข้อมูลจาก Google Sheets เดิม</h3>
+        <p class="text-xs text-zinc-400 mb-4">กดปุ่มนี้ 1 ครั้งเพื่อนำเข้ารายชื่อเพื่อนทั้ง 27 คน + ยอดจ่ายรายสัปดาห์เดิม (3,720 บาท) + ค่าใช้จ่ายเดิม (662 บาท) เข้าฐานข้อมูลอัตโนมัติ</p>
+        <button id="seed-btn" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-medium py-2.5 rounded-lg transition">
+          🚀 นำเข้าข้อมูลทั้งหมด (กดครั้งเดียว)
+        </button>
+      </div>
+
+      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold mb-4 text-rose-400">➖ บันทึกค่าใช้จ่ายห้อง</h3>
+        <form id="expense-form" class="space-y-4">
+          <input type="text" id="exp-note" placeholder="หัวข้อค่าใช้จ่าย (เช่น ค่ากระดาษ, ค่าปริ้นงาน)" required class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-white" />
+          <div class="grid grid-cols-2 gap-4">
+            <input type="number" id="exp-amount" placeholder="จำนวนเงิน (บาท)" required class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-white" />
+            <input type="date" id="exp-date" required class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-white" />
+          </div>
+          <button type="submit" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-medium py-2.5 rounded-lg">บันทึกหักเงินห้อง</button>
+        </form>
+      </div>
+
+      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold mb-4 text-blue-400">➕ เพิ่มรายชื่อเพื่อนในห้อง</h3>
+        <form id="member-form" class="flex gap-2">
+          <input type="text" id="new-member-name" placeholder="เช่น 086นายสมชาย ใจดี" required class="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-white" />
+          <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white px-4 rounded-lg font-medium">เพิ่ม</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
